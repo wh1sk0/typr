@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Typr Settings</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <header>
+      <h1>Typr</h1>
+      <div id="status" class="status idle">Idle</div>
+    </header>
+
+    <div id="error-message" class="error-banner" hidden></div>
+
+    <section id="flowbar-surface" aria-label="Typr Flow Bar">
+      <div class="flowbar-drag-handle" data-flowbar-drag-handle aria-label="Move Flow Bar" title="Move Flow Bar"></div>
+      <button id="flowbar-start-btn" class="flowbar-main-btn" type="button" title="Start dictation">
+        <span class="flowbar-mic" aria-hidden="true"></span>
+        <span class="flowbar-start-text">Start</span>
+      </button>
+      <div id="flowbar-activity" class="flowbar-activity" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+      <div class="flowbar-copy">
+        <strong id="flowbar-status">Ready</strong>
+        <span id="flowbar-hint">Click to dictate</span>
+      </div>
+      <div class="flowbar-actions">
+        <div class="flowbar-language-group">
+          <button id="flowbar-language-btn" class="flowbar-action-btn flowbar-language" type="button" title="Cycle transcription language">EN-US</button>
+          <button id="flowbar-language-menu-btn" class="flowbar-action-btn flowbar-language-menu-btn" type="button" title="Open language picker" aria-label="Open language picker">⌄</button>
+        </div>
+        <button id="flowbar-polish-btn" class="flowbar-action-btn" type="button" title="Polish selected text">Polish</button>
+        <button id="flowbar-stop-btn" class="flowbar-action-btn flowbar-stop" type="button" title="Stop and paste">Stop</button>
+        <button id="flowbar-cancel-btn" class="flowbar-action-btn" type="button" title="Cancel dictation">Cancel</button>
+        <button id="flowbar-scratchpad-btn" class="flowbar-action-btn" type="button" title="Open Scratchpad">Notes</button>
+      </div>
+      <div id="flowbar-language-menu" class="flowbar-panel" hidden>
+        <div class="flowbar-panel-header">
+          <strong>Language</strong>
+          <button id="flowbar-language-close-btn" class="flowbar-panel-close" type="button">Done</button>
+        </div>
+        <input id="flowbar-language-filter" class="flowbar-filter" type="text" placeholder="Search languages" />
+        <div id="flowbar-language-options" class="flowbar-options"></div>
+      </div>
+      <div id="flowbar-mic-menu" class="flowbar-panel" hidden>
+        <div class="flowbar-panel-header">
+          <strong>Microphone</strong>
+          <button id="flowbar-mic-close-btn" class="flowbar-panel-close" type="button">Done</button>
+        </div>
+        <div id="flowbar-mic-options" class="flowbar-options"></div>
+      </div>
+    </section>
+
+    <section id="flow-notice-surface" aria-label="Typr Flow notification" hidden>
+      <div class="flow-notice-copy">
+        <strong id="flow-notice-title">Notice</strong>
+        <span id="flow-notice-message">Typr needs attention.</span>
+      </div>
+      <button id="flow-notice-action-btn" class="flow-notice-action" type="button">Open</button>
+      <button id="flow-notice-close-btn" class="flow-notice-close" type="button" aria-label="Dismiss notification">×</button>
+    </section>
+
+    <section id="accessibility-notice" class="setting-group notice" hidden>
+      <h2>Accessibility</h2>
+      <p id="accessibility-message"></p>
+      <button id="open-accessibility-btn" type="button">Open System Settings</button>
+    </section>
+
+    <section id="usage-section" class="setting-group">
+      <div class="section-heading">
+        <h2>Usage</h2>
+        <button id="usage-refresh-btn" class="secondary-btn" type="button">Refresh</button>
+      </div>
+      <div id="usage-grid" class="usage-grid"></div>
+      <div id="usage-categories" class="usage-categories"></div>
+      <div id="usage-voice-profile" class="voice-profile">
+        <p class="help-text">Voice Profile progress appears after your first dictation.</p>
+      </div>
+    </section>
+
+    <section id="scratchpad-section" class="setting-group">
+      <div class="section-heading">
+        <h2>Scratchpad</h2>
+        <div class="button-row">
+          <button id="scratchpad-new-btn" class="secondary-btn" type="button">New</button>
+          <button id="scratchpad-pin-btn" class="secondary-btn" type="button">Pin</button>
+          <button id="scratchpad-archive-btn" class="secondary-btn" type="button">Archive</button>
+          <button id="scratchpad-dictate-btn" class="secondary-btn" type="button">Dictate</button>
+          <button id="scratchpad-mode-btn" class="secondary-btn" type="button">Read</button>
+          <button id="scratchpad-close-btn" class="secondary-btn overlay-only" type="button">Close</button>
+        </div>
+      </div>
+      <label>
+        Note
+        <select id="scratchpad-note-select"></select>
+      </label>
+      <label>
+        Title
+        <input id="scratchpad-title" type="text" placeholder="Scratchpad" />
+      </label>
+      <textarea id="scratchpad-body" class="scratchpad-editor" rows="8" placeholder="Write a quick note, draft, or reminder..."></textarea>
+      <div id="scratchpad-preview" class="scratchpad-preview" hidden></div>
+      <div class="scratchpad-tag-panel">
+        <p id="scratchpad-selected-bullet" class="help-text">Place the cursor on a bullet to manage tags.</p>
+        <div id="scratchpad-tag-list" class="scratchpad-tag-list"></div>
+        <div class="scratchpad-tag-entry">
+          <input id="scratchpad-tag-input" type="text" placeholder="New or existing tag" />
+          <button id="scratchpad-add-tag-btn" class="secondary-btn" type="button">Assign Tag</button>
+        </div>
+      </div>
+      <label class="toggle-label scratchpad-settings-only">
+        <input type="checkbox" id="scratchpad-open-last-pinned" />
+        Open last pinned note from Scratchpad shortcut
+      </label>
+      <label class="toggle-label scratchpad-settings-only">
+        <input type="checkbox" id="scratchpad-spotlight-indexing" />
+        Index notes in Spotlight
+      </label>
+      <label class="scratchpad-settings-only">
+        Scratchpad Shortcut
+        <input id="scratchpad-shortcut" type="text" placeholder="No shortcut assigned" readonly />
+      </label>
+      <div class="button-row scratchpad-shortcut-controls">
+        <button id="scratchpad-record-shortcut-btn" class="secondary-btn" type="button">Click to enable shortcut</button>
+        <button id="scratchpad-disable-shortcut-btn" class="secondary-btn" type="button">Disable shortcut</button>
+      </div>
+      <p id="scratchpad-shortcut-state" class="help-text scratchpad-settings-only">No global Scratchpad shortcut is assigned.</p>
+      <p class="help-text scratchpad-settings-only">When enabled, Typr exports non-archived notes as local Markdown files in Documents/Typr Scratchpad so Spotlight can find them. Privacy Mode disables this export while it is on.</p>
+      <p class="help-text scratchpad-settings-only">Paste WebP, PNG, JPEG, or GIF images into a note. Each image must be under 5 MB and no larger than 4096 by 4096 pixels; each note supports up to 100 images.</p>
+      <div class="scratchpad-archive-controls">
+        <label>
+          Archived
+          <select id="scratchpad-archive-select"></select>
+        </label>
+        <button id="scratchpad-recover-btn" class="secondary-btn" type="button">Recover</button>
+      </div>
+      <p id="scratchpad-save-state" class="help-text">Autosaved locally.</p>
+    </section>
+
+    <section id="history-section" class="setting-group">
+      <div class="section-heading">
+        <h2>History</h2>
+        <button id="history-refresh-btn" class="secondary-btn" type="button">Refresh</button>
+      </div>
+      <div id="history-list" class="history-list"></div>
+      <p class="help-text">Transcript history follows the local data storage setting below. Canceled, empty, and failed dictations stay visible when storage allows it; recoverable audio is available for retry and download for up to 14 days.</p>
+    </section>
+
+    <section id="transform-diff-section" class="setting-group" hidden>
+      <div class="section-heading">
+        <h2>Transform Diff</h2>
+        <button id="transform-diff-close-btn" class="secondary-btn" type="button">Close</button>
+      </div>
+      <p id="transform-diff-rule" class="help-text">No transform diff yet.</p>
+      <div class="diff-grid">
+        <article class="diff-pane">
+          <h3>Before</h3>
+          <p id="transform-diff-before"></p>
+        </article>
+        <article class="diff-pane">
+          <h3>After</h3>
+          <p id="transform-diff-after"></p>
+        </article>
+      </div>
+    </section>
+
+    <section class="setting-group">
+      <h2>Audio</h2>
+      <label>
+        Microphone
+        <select id="mic-select"></select>
+      </label>
+      <label>
+        Recording Limit
+        <input id="max-record-seconds" type="number" min="1" max="1200" step="1" />
+      </label>
+      <label class="toggle-label">
+        <input type="checkbox" id="hands-free-enabled" />
+        Enable hands-free dictation
+      </label>
+    </section>
+
+    <section class="setting-group">
+      <h2>Whisper</h2>
+      <label>
+        Engine
+        <select id="whisper-engine">
+          <option value="local_first">Local (cloud fallback)</option>
+          <option value="local_only">Local only</option>
+          <option value="cloud_only">Cloud only</option>
+        </select>
+      </label>
+      <label>
+        Local Model Size
+        <select id="whisper-model">
+          <option value="tiny">Tiny (75MB, fastest)</option>
+          <option value="base" selected>Base (142MB, good balance)</option>
+          <option value="small">Small (466MB, better accuracy)</option>
+          <option value="medium">Medium (1.5GB, high accuracy)</option>
+          <option value="large">Large (3GB, best accuracy)</option>
+        </select>
+      </label>
+      <label class="toggle-label">
+        <input type="checkbox" id="language-auto-detect" />
+        Auto-detect from all supported languages
+      </label>
+      <label>
+        Languages
+        <input id="language-search" type="text" placeholder="Search 100+ languages" />
+        <select id="transcription-languages" class="language-select" multiple size="8">
+        </select>
+      </label>
+      <p class="help-text">Search by English or native name. Select 2-3 languages for better detection, or use auto-detect to let Typr choose from the full list.</p>
+      <div class="model-status">
+        <span id="model-status-text">Checking model...</span>
+        <button id="download-model-btn" type="button" hidden>Download Model</button>
+      </div>
+    </section>
+
+    <section class="setting-group">
+      <h2>Text Cleanup</h2>
+      <label>
+        Cleanup Level
+        <select id="cleanup-level">
+          <option value="none">None (raw transcription)</option>
+          <option value="light">Light (fast, local cleanup)</option>
+          <option value="polished">Polished (uses Groq)</option>
+        </select>
+      </label>
+      <label>
+        Personal Dictionary
+        <textarea id="personal-dictionary" rows="7" placeholder="Studio Resonate&#10;SiriusXM&#10;Brand Amplifier"></textarea>
+      </label>
+      <p class="help-text">One name, brand, acronym, or phrase per line. Typr uses these to guide Whisper and fix casing after transcription.</p>
+      <label>
+        Starred Dictionary
+        <textarea id="starred-dictionary" rows="3" placeholder="Highest priority terms"></textarea>
+      </label>
+      <p class="help-text">Starred terms are sent first to Whisper and cleanup.</p>
+      <label class="toggle-label">
+        <input type="checkbox" id="auto-dictionary-enabled" />
+        Auto-add corrected proper nouns
+      </label>
+      <label>
+        Auto-learned Dictionary
+        <textarea id="auto-dictionary-terms" rows="4" placeholder="Auto-learned terms appear here"></textarea>
+      </label>
+      <div id="auto-dictionary-list" class="auto-dictionary-list"></div>
+      <p class="help-text">Typr learns corrected names, brands, acronyms, and uncommon proper nouns locally. Review or delete auto-learned terms here.</p>
+      <label>
+        Dictionary CSV Import
+        <textarea id="dictionary-import-csv" rows="4" placeholder="Manvi&#10;&quot;Whisper Flow&quot;,&quot;Wispr Flow&quot;"></textarea>
+      </label>
+      <div class="button-row">
+        <button id="dictionary-import-btn" class="secondary-btn" type="button">Import CSV</button>
+      </div>
+      <p id="dictionary-import-state" class="help-text">Import one word per row or wrong phrase, right phrase pairs.</p>
+      <label>
+        Replacement Rules
+        <textarea id="replacement-rules" rows="5" placeholder="sirius x m => SiriusXM&#10;ads whiz => AdsWizz"></textarea>
+      </label>
+      <p class="help-text">One rule per line using <code>wrong phrase =&gt; right phrase</code>.</p>
+      <label>
+        Snippets
+        <textarea id="snippets" rows="6" placeholder="meeting link => Join the meeting: https://zoom.us/j/example&#10;my signature => Best, Nick"></textarea>
+      </label>
+      <p class="help-text">One snippet per line using <code>spoken trigger =&gt; pasted text</code>. Triggers expand after cleanup so saved casing stays intact.</p>
+      <label class="toggle-label">
+        <input type="checkbox" id="press-enter-enabled" />
+        Enable "press enter" voice command
+      </label>
+      <p class="help-text">When enabled, saying <code>press enter</code> at the end strips those words and sends Return after paste. The first detection confirms the command without pressing Return.</p>
+    </section>
+
+    <section class="setting-group">
+      <h2>Data & Privacy</h2>
+      <label class="toggle-label">
+        <input type="checkbox" id="privacy-mode-enabled" />
+        Privacy Mode
+      </label>
+      <label>
+        Local Data Storage
+        <select id="local-data-storage">
+          <option value="store_locally">Store locally</option>
+          <option value="auto_delete_after_24_hours">Auto-delete every 24 hours</option>
+          <option value="never_store">Never store locally</option>
+        </select>
+      </label>
+      <p class="help-text">When enabled, Typr keeps dictation content on this Mac by forcing local Whisper, skipping Groq polished cleanup, and blocking cloud-backed Command Mode and transforms.</p>
+    </section>
+
+    <section class="setting-group">
+      <div class="section-heading">
+        <h2>Focus Mode</h2>
+        <button id="focus-mode-toggle-btn" class="secondary-btn" type="button">Toggle Now</button>
+      </div>
+      <label class="toggle-label">
+        <input type="checkbox" id="focus-mode-enabled" />
+        Enable Focus Mode shortcut
+      </label>
+      <p id="focus-mode-state" class="help-text">Press Option+F to turn blocking on or off.</p>
+      <label>
+        Add Running App
+        <select id="focus-mode-running-apps"></select>
+      </label>
+      <div class="button-row">
+        <button id="focus-mode-add-app-btn" class="secondary-btn" type="button">Add App</button>
+        <button id="focus-mode-refresh-apps-btn" class="secondary-btn" type="button">Refresh Apps</button>
+      </div>
+      <div id="focus-mode-blocked-apps" class="focus-mode-app-list"></div>
+      <label>
+        Blocked URLs
+        <textarea id="focus-mode-blocked-urls" rows="4" placeholder="slack.com&#10;x.com&#10;youtube.com"></textarea>
+      </label>
+      <p class="help-text">URL blocking uses substring matches. Apps already running when Focus Mode starts stay exempt until you quit and relaunch them.</p>
+    </section>
+
+    <section class="setting-group">
+      <h2>Transforms</h2>
+      <label class="toggle-label">
+        <input type="checkbox" id="command-mode-enabled" />
+        Enable Command Mode
+      </label>
+      <p class="help-text">Hold Control+Cmd+M, speak an editing command, then release. Highlighted text is replaced; without a selection, the result inserts at the cursor.</p>
+      <label class="toggle-label">
+        <input type="checkbox" id="transforms-enabled" />
+        Enable selected-text transforms
+      </label>
+      <label>
+        Transform Rules
+        <textarea id="transform-rules" rows="5" placeholder="Polish => Fix grammar and spelling, improve clarity, and keep the original tone and meaning.&#10;Prompt Engineer => Rewrite this as a clearer, more specific AI prompt."></textarea>
+      </label>
+      <p class="help-text">One transform per line using <code>name =&gt; prompt</code>. Transform slots run from Option+1 through Option+9; Polish Selected Text uses the first slot.</p>
+    </section>
+
+    <section class="setting-group">
+      <h2>Flow Styles</h2>
+      <label class="toggle-label">
+        <input type="checkbox" id="auto-style-category" />
+        Auto-detect current app category
+      </label>
+      <p class="help-text">When available, Typr detects whether the focused app is Personal, Work, Email, or Other at the start of each dictation. The current category below is the fallback.</p>
+      <label>
+        Fallback Category
+        <select id="style-category">
+          <option value="personal">Personal messages</option>
+          <option value="work">Work messages</option>
+          <option value="email">Email</option>
+          <option value="other">Other apps</option>
+        </select>
+      </label>
+      <label>
+        Personal Messages
+        <select id="style-personal">
+          <option value="formal">Formal</option>
+          <option value="casual">Casual</option>
+          <option value="very_casual">Very Casual</option>
+        </select>
+      </label>
+      <label>
+        Work Messages
+        <select id="style-work">
+          <option value="formal">Formal</option>
+          <option value="casual">Casual</option>
+          <option value="excited">Excited</option>
+        </select>
+      </label>
+      <label>
+        Email
+        <select id="style-email">
+          <option value="formal">Formal</option>
+          <option value="casual">Casual</option>
+          <option value="excited">Excited</option>
+        </select>
+      </label>
+      <label>
+        Other Apps
+        <select id="style-other">
+          <option value="formal">Formal</option>
+          <option value="casual">Casual</option>
+          <option value="excited">Excited</option>
+        </select>
+      </label>
+      <p class="help-text">Styles apply to polished cleanup.</p>
+    </section>
+
+    <section class="setting-group">
+      <h2>Vibe Coding</h2>
+      <label class="toggle-label">
+        <input type="checkbox" id="file-tagging-enabled" />
+        File tagging in Cursor and Windsurf
+      </label>
+      <label>
+        Known Files
+        <textarea id="file-tagging-files" rows="6" placeholder="index.ts&#10;my_python_script.py&#10;cursorFormatting.ts"></textarea>
+      </label>
+      <p class="help-text">Typr reads visible Cursor and Windsurf filenames at dictation start, caches recently seen files, and also tags configured files when you say phrases like <code>index dot ts</code>, <code>tag my python script</code>, or <code>at cursor formatting</code>. Long Claude Code and Codex prompts are chunked automatically.</p>
+      <label class="toggle-label">
+        <input type="checkbox" id="variable-recognition-enabled" />
+        Variable Recognition
+      </label>
+      <label>
+        Known Symbols
+        <textarea id="variable-recognition-symbols" rows="5" placeholder="clearPasteboard&#10;userSettings&#10;HTTPServerError"></textarea>
+      </label>
+      <p class="help-text">Typr reads visible code context from Cursor, Windsurf, and standard VS Code editor tabs. Configured symbols stay available as a manual fallback, and matching dictated symbols are wrapped in backticks.</p>
+    </section>
+
+    <section class="setting-group">
+      <h2>Cloud</h2>
+      <label>
+        Groq API Key
+        <input type="password" id="groq-api-key" placeholder="gsk_..." />
+      </label>
+    </section>
+
+    <button id="save-btn" class="primary-btn" type="button">Save Settings</button>
+  </div>
+  <script src="app.js" type="module"></script>
+</body>
+</html>

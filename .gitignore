@@ -1,0 +1,15 @@
+# Rust build artifacts
+src-tauri/target/
+
+# Node
+node_modules/
+dist/
+
+# Generated source icon
+app-icon.png
+
+# Tauri generated schemas
+src-tauri/gen/
+
+# OS
+.DS_Store
